@@ -1,5 +1,7 @@
+import cookieParser from "cookie-parser";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import helmet from "helmet";
+import { authRouter } from "./routes/auth.js";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (res.headersSent) {
@@ -30,12 +32,16 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 export function createApp(): Express {
   const app = express();
 
+  app.set("trust proxy", 1);
   app.use(helmet());
   app.use(express.json());
+  app.use(cookieParser());
 
   app.get("/health", (_req, res) => {
     res.status(200).json({ ok: true });
   });
+
+  app.use("/api/auth", authRouter);
 
   app.use(errorHandler);
 
