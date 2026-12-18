@@ -11,7 +11,9 @@
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "node --env-file=.env --import tsx --test \"test/**/*.test.ts\""
+    "test": "node --env-file=.env --import tsx --test \"test/**/*.test.ts\"",
+    "migrate": "node --env-file-if-exists=.env dist/scripts/migrate.js",
+    "migrate:dev": "tsx --env-file=.env src/scripts/migrate.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
