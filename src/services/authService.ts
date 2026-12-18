@@ -3,6 +3,13 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { config } from "../config.js";
 import { pool } from "../db.js";
+import {
+  HttpError,
+  isPgUniqueViolation,
+  parseInput,
+} from "../utils/errors.js";
+
+export { HttpError };
 
 const BCRYPT_COST = 12;
 
@@ -21,16 +28,6 @@ export const RESERVED_USERNAMES = new Set([
   "favicon",
   "robots",
 ]);
-
-export class HttpError extends Error {
-  readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = "HttpError";
-    this.status = status;
-  }
-}
 
 export interface QueryExecutor {
   query<T extends Record<string, unknown> = Record<string, unknown>>(
@@ -86,24 +83,6 @@ const loginSchema = z.object({
     .string({ error: "Password is required" })
     .min(1, "Password is required"),
 });
-
-function parseInput<T>(schema: z.ZodType<T>, input: unknown): T {
-  const result = schema.safeParse(input);
-  if (!result.success) {
-    const firstMessage = result.error.issues[0]?.message ?? "Invalid request";
-    throw new HttpError(400, firstMessage);
-  }
-  return result.data;
-}
-
-function isPgUniqueViolation(err: unknown): boolean {
-  return (
-    typeof err === "object" &&
-    err !== null &&
-    "code" in err &&
-    err.code === "23505"
-  );
-}
 
 export function signAuthToken(payload: AuthTokenPayload): string {
   return jwt.sign(payload, config.JWT_SECRET, {

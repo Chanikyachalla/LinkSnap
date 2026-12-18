@@ -38,3 +38,4 @@ authRouter.post("/logout", (_req, res) => {
   res.clearCookie(TOKEN_COOKIE_NAME, getBaseCookieOptions());
   res.status(200).json({ ok: true });
 });
+  

@@ -2,6 +2,7 @@ import cookieParser from "cookie-parser";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import helmet from "helmet";
 import { authRouter } from "./routes/auth.js";
+import { linksRouter } from "./routes/links.js";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (res.headersSent) {
@@ -42,6 +43,7 @@ export function createApp(): Express {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api/links", linksRouter);
 
   app.use(errorHandler);
 
